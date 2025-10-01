@@ -1,0 +1,59 @@
+﻿@page
+@model AgenciaTurismo.Pages.CreateClienteModel
+@{
+    ViewData["Title"] = "Cadastrar Cliente";
+}
+
+<div class="container mt-4">
+    <h1 class="mb-4">@ViewData["Title"]</h1>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body">
+                    <form method="post">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                        <!-- NOME -->
+                        <div class="mb-3">
+                            <label asp-for="Cliente.Nome" class="form-label">Nome Completo *</label>
+                            <input asp-for="Cliente.Nome" class="form-control" />
+                            <span asp-validation-for="Cliente.Nome" class="text-danger"></span>
+                        </div>
+
+                        <!-- EMAIL -->
+                        <div class="mb-3">
+                            <label asp-for="Cliente.Email" class="form-label">Email *</label>
+                            <input asp-for="Cliente.Email" class="form-control" type="email" />
+                            <span asp-validation-for="Cliente.Email" class="text-danger"></span>
+                        </div>
+
+                        <!-- TELEFONE -->
+                        <div class="mb-3">
+                            <label asp-for="Cliente.Telefone" class="form-label">Telefone</label>
+                            <input asp-for="Cliente.Telefone" class="form-control" />
+                            <span asp-validation-for="Cliente.Telefone" class="text-danger"></span>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <strong>ℹ️ Regras:</strong>
+                            <ul class="mb-0 mt-2">
+                                <li>Nome deve ter no mínimo 3 caracteres</li>
+                                <li>Email deve ser único no sistema</li>
+                            </ul>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">Cadastrar</button>
+                            <a asp-page="./Index" class="btn btn-secondary">Cancelar</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

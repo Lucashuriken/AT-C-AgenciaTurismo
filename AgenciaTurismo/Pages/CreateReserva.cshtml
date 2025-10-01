@@ -1,0 +1,124 @@
+﻿@page
+@model AgenciaTurismo.Pages.CreateReservaModel
+@{
+    ViewData["Title"] = "Nova Reserva";
+}
+
+<div class="container mt-4">
+    <h1 class="mb-4">@ViewData["Title"]</h1>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body">
+                    <form method="post">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                        <!-- CLIENTE -->
+                        <div class="mb-3">
+                            <label asp-for="Reserva.ClienteId" class="form-label">Cliente *</label>
+                            <select asp-for="Reserva.ClienteId"
+                                    asp-items="Model.ClientesSelectList"
+                                    class="form-select">
+                                <option value="">Selecione um cliente</option>
+                            </select>
+                            <span asp-validation-for="Reserva.ClienteId" class="text-danger"></span>
+                        </div>
+
+                        <!-- PACOTE TURÍSTICO -->
+                        <div class="mb-3">
+                            <label asp-for="Reserva.PacoteTuristicoId" class="form-label">Pacote Turístico *</label>
+                            <select asp-for="Reserva.PacoteTuristicoId"
+                                    asp-items="Model.PacotesSelectList"
+                                    class="form-select"
+                                    id="pacoteSelect">
+                                <option value="">Selecione um pacote</option>
+                            </select>
+                            <span asp-validation-for="Reserva.PacoteTuristicoId" class="text-danger"></span>
+                        </div>
+
+                        <!-- NÚMERO DE PARTICIPANTES -->
+                        <div class="mb-3">
+                            <label asp-for="Reserva.NumeroParticipantes" class="form-label">Participantes *</label>
+                            <input asp-for="Reserva.NumeroParticipantes"
+                                   class="form-control"
+                                   type="number"
+                                   min="1"
+                                   max="50"
+                                   id="participantesInput" />
+                            <span asp-validation-for="Reserva.NumeroParticipantes" class="text-danger"></span>
+                        </div>
+
+                        <!-- DATA DA RESERVA (readonly) -->
+                        <div class="mb-3">
+                            <label asp-for="Reserva.DataReserva" class="form-label">Data da Reserva</label>
+                            <input asp-for="Reserva.DataReserva"
+                                   class="form-control"
+                                   type="datetime-local"
+                                   readonly />
+                        </div>
+
+                        <!-- PARTE 1.3 - CÁLCULO AUTOMÁTICO COM FUNC -->
+                        <div class="alert alert-info" id="valorCalculado" style="display:none;">
+                            <strong>💰 Valor Total:</strong> R$ <span id="valorTotal">0,00</span>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">Criar Reserva</button>
+                            <a asp-page="./Index" class="btn btn-secondary">Cancelar</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- SIDEBAR COM INFORMAÇÕES -->
+        <div class="col-md-4">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h5 class="card-title">ℹ️ Validações</h5>
+                    <ul class="small">
+                        <li>Cliente e pacote são obrigatórios</li>
+                        <li>Apenas pacotes com data futura</li>
+                        <li>Apenas pacotes com vagas disponíveis</li>
+                        <li>Cliente não pode reservar mesmo pacote 2x</li>
+                        <li>Valor calculado automaticamente</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        // PARTE 1.3 - Calcular valor automaticamente quando mudar pacote ou participantes
+        $(document).ready(function() {
+            $('#pacoteSelect, #participantesInput').on('change', function() {
+                calcularValor();
+            });
+
+            function calcularValor() {
+                var pacoteId = $('#pacoteSelect').val();
+                var participantes = $('#participantesInput').val();
+
+                if (pacoteId && participantes > 0) {
+                    // Chamar o handler que usa o Func
+                    $.get('/CreateReserva?handler=CalcularValor', {
+                        pacoteId: pacoteId,
+                        participantes: participantes
+                    }, function(data) {
+                        if (data.valorTotal) {
+                            $('#valorTotal').text(data.valorTotal.toFixed(2).replace('.', ','));
+                            $('#valorCalculado').show();
+                        }
+                    });
+                } else {
+                    $('#valorCalculado').hide();
+                }
+            }
+        });
+    </script>
+}

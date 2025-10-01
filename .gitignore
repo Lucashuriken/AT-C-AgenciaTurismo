@@ -1,0 +1,13 @@
+# Pastas de build
+bin/
+obj/
+
+# Configurações do Visual Studio
+.vs/
+*.user
+*.suo
+*.dbmdl
+
+# Outros
+*.log
+*.tlog

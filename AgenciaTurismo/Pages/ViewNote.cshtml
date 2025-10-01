@@ -1,0 +1,125 @@
+﻿@page
+@model AgenciaTurismo.Pages.ViewNotesModel
+@{
+    ViewData["Title"] = "Sistema de Notas";
+}
+
+<div class="container mt-4">
+    <h1 class="mb-4">📝 @ViewData["Title"]</h1>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row">
+        <!-- FORMULÁRIO PARA CRIAR NOTA -->
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">✍️ Criar Nova Nota</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" asp-page-handler="Salvar">
+                        <div asp-validation-summary="All" class="alert alert-danger"></div>
+
+                        <!-- NOME DO ARQUIVO -->
+                        <div class="mb-3">
+                            <label asp-for="NomeArquivo" class="form-label">Nome da Nota</label>
+                            <input asp-for="NomeArquivo"
+                                   class="form-control"
+                                   placeholder="Ex: reuniao_2025"
+                                   required />
+                            <small class="text-muted">A extensão .txt será adicionada automaticamente</small>
+                        </div>
+
+                        <!-- CONTEÚDO -->
+                        <div class="mb-3">
+                            <label asp-for="ConteudoNota" class="form-label">Conteúdo</label>
+                            <textarea asp-for="ConteudoNota"
+                                      class="form-control"
+                                      rows="10"
+                                      placeholder="Digite o conteúdo aqui..."
+                                      required></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            💾 Salvar Nota
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- LISTA E VISUALIZAÇÃO DE NOTAS -->
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">📂 Notas Salvas</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Arquivos.Any())
+                    {
+                        <div class="list-group">
+                            @foreach (var arquivo in Model.Arquivos)
+                            {
+                                <div class="list-group-item d-flex justify-content-between align-items-center @(arquivo == Model.ArquivoSelecionado ? "active" : "")">
+                                    <div>
+                                        <a asp-page="./ViewNotes"
+                                           asp-route-arquivo="@arquivo"
+                                           class="@(arquivo == Model.ArquivoSelecionado ? "text-white" : "")">
+                                            📄 @arquivo
+                                        </a>
+                                    </div>
+                                    <!-- BOTÃO EXCLUIR -->
+                                    <form method="post" asp-page-handler="Excluir" style="display:inline;">
+                                        <input type="hidden" name="arquivo" value="@arquivo" />
+                                        <button type="submit"
+                                                class="btn btn-sm btn-danger"
+                                                onclick="return confirm('Excluir esta nota?')">
+                                            🗑️
+                                        </button>
+                                    </form>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info">
+                            Nenhuma nota salva ainda.
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- VISUALIZAÇÃO DO CONTEÚDO -->
+            @if (!string.IsNullOrEmpty(Model.ConteudoSelecionado))
+            {
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">👁️ @Model.ArquivoSelecionado</h5>
+                    </div>
+                    <div class="card-body">
+                        <pre class="border p-3 bg-light" style="max-height: 400px; overflow-y: auto;">@Model.ConteudoSelecionado</pre>
+
+                        <div class="mt-3">
+                            <a href="/files/@Model.ArquivoSelecionado"
+                               class="btn btn-sm btn-secondary"
+                               download>
+                                ⬇️ Download
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,120 @@
+﻿@page
+@model AgenciaTurismo.Pages.IndexModel
+@{
+    ViewData["Title"] = "Início";
+}
+
+<div class="container mt-4">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- HERO SECTION -->
+    <div class="jumbotron bg-primary text-white p-5 rounded mb-4">
+        <h1 class="display-4">🌍 Agência de Turismo</h1>
+        <p class="lead">Seu próximo destino está aqui!</p>
+        <hr class="my-4 bg-white" />
+        <p>Sistema completo de gerenciamento de pacotes turísticos</p>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <a asp-page="./CreatePacoteTuristico" class="btn btn-light btn-lg">
+                ➕ Criar Novo Pacote
+            </a>
+        }
+        else
+        {
+            <a asp-page="./Login" class="btn btn-light btn-lg">
+                🔐 Fazer Login
+            </a>
+        }
+    </div>
+
+    <!-- ESTATÍSTICAS -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-center border-primary">
+                <div class="card-body">
+                    <h5 class="card-title text-primary">👥 Clientes</h5>
+                    <p class="display-4">@Model.TotalClientes</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center border-success">
+                <div class="card-body">
+                    <h5 class="card-title text-success">📦 Pacotes</h5>
+                    <p class="display-4">@Model.TotalPacotes</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center border-info">
+                <div class="card-body">
+                    <h5 class="card-title text-info">📋 Reservas</h5>
+                    <p class="display-4">@Model.TotalReservas</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center border-warning">
+                <div class="card-body">
+                    <h5 class="card-title text-warning">💰 Receita</h5>
+                    <p class="display-6">@Model.ReceitaTotal.ToString("C")</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PACOTES DISPONÍVEIS -->
+    <h2 class="mb-4">🎫 Pacotes Disponíveis</h2>
+
+    @if (Model.PacotesDisponiveis.Any())
+    {
+        <div class="row">
+            @foreach (var pacote in Model.PacotesDisponiveis)
+            {
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-header bg-info text-white">
+                            <h5 class="mb-0">@pacote.Titulo</h5>
+                        </div>
+                        <div class="card-body">
+                            <p><strong>📅 Data:</strong> @pacote.DataInicio.ToString("dd/MM/yyyy")</p>
+                            <p><strong>⏱️ Duração:</strong> @pacote.DuracaoDias dias</p>
+                            <p><strong>💰 Preço:</strong> <span class="text-success fs-5">@pacote.Preco.ToString("C")</span></p>
+                            <p><strong>👥 Vagas:</strong> @pacote.VagasDisponiveis de @pacote.CapacidadeMaxima</p>
+
+                            @if (pacote.Destinos.Any())
+                            {
+                                <p class="mb-2"><strong>🌍 Destinos:</strong></p>
+                                <ul class="small">
+                                    @foreach (var destino in pacote.Destinos.Take(2))
+                                    {
+                                        <li>@destino.Cidade, @destino.Pais</li>
+                                    }
+                                </ul>
+                            }
+                        </div>
+                        <div class="card-footer bg-white">
+                            <a asp-page="./PacoteTuristicoDetails"
+                               asp-route-id="@pacote.Id"
+                               class="btn btn-primary w-100">
+                                Ver Detalhes
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            Nenhum pacote disponível no momento.
+        </div>
+    }
+</div>

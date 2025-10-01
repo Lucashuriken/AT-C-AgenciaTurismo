@@ -1,0 +1,193 @@
+﻿@page "/PacoteTuristicoDetails/{id:int}"
+@model AgenciaTurismo.Pages.PacoteTuristicoDetailsModel
+@{
+    ViewData["Title"] = "Detalhes do Pacote";
+}
+
+<div class="container mt-4">
+    <!-- BREADCRUMB -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-page="./Index">Início</a></li>
+            <li class="breadcrumb-item active">Detalhes</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-md-8">
+            <!-- INFORMAÇÕES DO PACOTE -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h2 class="mb-0">@Model.PacoteTuristico.Titulo</h2>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p><strong>📅 Data de Início:</strong></p>
+                            <p class="ms-3">@Model.PacoteTuristico.DataInicio.ToString("dd/MM/yyyy")</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>⏱️ Duração:</strong></p>
+                            <p class="ms-3">@Model.PacoteTuristico.DuracaoDias dias</p>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p><strong>💰 Preço:</strong></p>
+                            <p class="ms-3 text-success fs-4">@Model.PacoteTuristico.Preco.ToString("C")</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>👥 Capacidade:</strong></p>
+                            <p class="ms-3">@Model.PacoteTuristico.CapacidadeMaxima pessoas</p>
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(Model.PacoteTuristico.Descricao))
+                    {
+                        <div class="mb-3">
+                            <p><strong>📝 Descrição:</strong></p>
+                            <p class="ms-3">@Model.PacoteTuristico.Descricao</p>
+                        </div>
+                    }
+
+                    <!-- DESTINOS -->
+                    <div class="mb-3">
+                        <p><strong>🌍 Destinos Inclusos:</strong></p>
+                        @if (Model.PacoteTuristico.Destinos.Any())
+                        {
+                            <ul class="list-group">
+                                @foreach (var destino in Model.PacoteTuristico.Destinos)
+                                {
+                                    <li class="list-group-item">
+                                        📍 @destino.Cidade, @destino.Pais
+                                        @if (!string.IsNullOrEmpty(destino.Descricao))
+                                        {
+                                            <br>
+
+                                            <small class="text-muted">@destino.Descricao</small>
+                                        }
+                                    </li>
+                                }
+                            </ul>
+                        }
+                        else
+                        {
+                            <p class="text-muted ms-3">Nenhum destino cadastrado</p>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- RESERVAS -->
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">📋 Reservas</h4>
+                </div>
+                <div class="card-body">
+                    @if (Model.PacoteTuristico.Reservas.Any(r => !r.IsDeleted))
+                    {
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Cliente</th>
+                                    <th>Data</th>
+                                    <th>Participantes</th>
+                                    <th>Valor</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var reserva in Model.PacoteTuristico.Reservas.Where(r => !r.IsDeleted))
+                                {
+                                    <tr>
+                                        <td>@reserva.Cliente.Nome</td>
+                                        <td>@reserva.DataReserva.ToString("dd/MM/yyyy")</td>
+                                        <td>@reserva.NumeroParticipantes</td>
+                                        <td>@reserva.ValorTotal.ToString("C")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else
+                    {
+                        <p class="text-muted">Nenhuma reserva realizada.</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- SIDEBAR COM ESTATÍSTICAS -->
+        <div class="col-md-4">
+            <div class="card mb-3">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">📊 Estatísticas</h5>
+                </div>
+                <div class="card-body">
+                    <!-- STATUS -->
+                    <div class="mb-3">
+                        <p class="mb-1"><strong>Status:</strong></p>
+                        @if (Model.PacoteTuristico.EstaDisponivel)
+                        {
+                            <span class="badge bg-success">Disponível</span>
+                        }
+                        else if (Model.PacoteTuristico.DataInicio <= DateTime.Now)
+                        {
+                            <span class="badge bg-secondary">Finalizado</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">Esgotado</span>
+                        }
+                    </div>
+
+                    <hr />
+
+                    <div class="mb-2">
+                        <p class="mb-1"><strong>Vagas Disponíveis:</strong></p>
+                        <p class="fs-4 text-primary mb-0">@Model.PacoteTuristico.VagasDisponiveis</p>
+                    </div>
+
+                    <div class="mb-2">
+                        <p class="mb-1"><strong>Total de Reservas:</strong></p>
+                        <p class="fs-4 text-info mb-0">@Model.TotalReservas</p>
+                    </div>
+
+                    <div class="mb-2">
+                        <p class="mb-1"><strong>Receita Total:</strong></p>
+                        <p class="fs-4 text-success mb-0">@Model.ReceitaTotal.ToString("C")</p>
+                    </div>
+
+                    <hr />
+
+                    <!-- BARRA DE PROGRESSO -->
+                    <div class="progress" style="height: 25px;">
+                        @{
+                            var percentual = Model.PacoteTuristico.CapacidadeMaxima > 0
+                            ? (Model.TotalReservas * 100.0 / Model.PacoteTuristico.CapacidadeMaxima)
+                            : 0;
+                            var corBarra = percentual >= 100 ? "bg-danger" : percentual >= 75 ? "bg-warning" : "bg-success";
+                        }
+                        <div class="progress-bar @corBarra"
+                             style="width: @percentual%">
+                            @percentual.ToString("F0")% Ocupado
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BOTÕES -->
+            <div class="d-grid gap-2">
+                @if (Model.PacoteTuristico.EstaDisponivel)
+                {
+                    <a asp-page="./CreateReserva" class="btn btn-success">
+                        ➕ Fazer Reserva
+                    </a>
+                }
+                <a asp-page="./Index" class="btn btn-secondary">
+                    ⬅️ Voltar
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
